@@ -22,6 +22,26 @@
             </ListBox.ItemTemplate>
         </ListBox>
 
+        <TextBlock Text="Subtitle language" FontWeight="SemiBold" Margin="0,20,0,4"/>
+        <TextBlock Text="Used when &quot;Subtitles&quot; is on. Uses the video's own subtitles, or YouTube's auto captions if it has none."
+                   Foreground="{StaticResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <ListBox ItemsSource="{Binding SubtitleLanguages}" SelectedItem="{Binding SelectedSubtitleLanguage}" Style="{StaticResource PillList}"
+                 AutomationProperties.Name="Subtitle language">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource PillItem}">
+                    <Setter Property="Margin" Value="0,0,8,8"/>
+                </Style>
+            </ListBox.ItemContainerStyle>
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock Text="{Binding Name}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
         <TextBlock Text="Browser for login cookies" FontWeight="SemiBold" Margin="0,20,0,4"/>
         <TextBlock Text="Used only when &quot;Use my browser login&quot; is on. Firefox is the most reliable."
                    Foreground="{StaticResource Muted}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8"/>

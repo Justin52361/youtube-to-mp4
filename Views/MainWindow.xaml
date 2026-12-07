@@ -97,13 +97,36 @@
                             </Button>
                         </Grid>
 
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Quality" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <ListBox Grid.Column="1" ItemsSource="{Binding Heights}" SelectedItem="{Binding MaxHeight}" Style="{StaticResource PillList}"
+                                     AutomationProperties.Name="Maximum video quality" ToolTip="Highest resolution to download. Lower picks smaller files.">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                                            <TextBlock Text="p" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                <TextBlock Text="Subtitles" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,4,0"
+                                           ToolTip="{Binding SubtitleText}"/>
+                                <ToggleButton Style="{StaticResource Switch}" IsChecked="{Binding DownloadSubtitles}" AutomationProperties.Name="Download subtitles"
+                                              ToolTip="{Binding SubtitleText}"/>
+                            </StackPanel>
+                        </Grid>
+
                         <WrapPanel Margin="0,12,0,0">
-                            <Border Background="{StaticResource Bg}" BorderBrush="{StaticResource Field}" BorderThickness="1" CornerRadius="12" Padding="10,3" Margin="0,0,10,0">
-                                <TextBlock Text="MP4" FontSize="13"/>
-                            </Border>
-                            <Border Background="{StaticResource Bg}" BorderBrush="{StaticResource Field}" BorderThickness="1" CornerRadius="12" Padding="10,3" Margin="0,0,10,0">
-                                <TextBlock Text="{Binding QualityText}" FontSize="13"/>
-                            </Border>
                             <TextBlock Text="Saves to" Foreground="{StaticResource Muted}" FontSize="13" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <TextBlock Text="{Binding OutputDir}" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"
                                        TextTrimming="CharacterEllipsis" MaxWidth="360" ToolTip="{Binding OutputDir}"/>

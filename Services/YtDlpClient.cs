@@ -103,12 +103,26 @@ public sealed partial class YtDlpClient
             "--progress-template", "download:YTMP4 %(progress._percent_str)s",
             "--ffmpeg-location", _tools.FfmpegDir!,
             "-o", Path.Combine(_settings.OutputDir, "%(title)s [%(id)s].%(ext)s"),
-            item.Url
         });
+        if (_settings.DownloadSubtitles)
+        {
+            // Manual subtitles when the video has them, YouTube's auto captions otherwise.
+            // Kept as .srt next to the video and also embedded as a selectable track.
+            var lang = _settings.SubtitleLang;
+            args.AddRange(new[]
+            {
+                "--write-subs", "--write-auto-subs",
+                "--sub-langs", lang, // exact code only: a pattern like "en-.*" also pulls dozens of auto-translated tracks and trips HTTP 429
+                "--convert-subs", "srt",
+                "--embed-subs"
+            });
+        }
+        args.Add(item.Url);
 
         var log = new StringBuilder();
         var errors = new List<string>();
         int streams = 0;
+        bool inSubtitle = false;
 
         using var process = new Process { StartInfo = NewStartInfo(args) };
         process.OutputDataReceived += (_, e) =>
@@ -117,13 +131,19 @@ public sealed partial class YtDlpClient
             lock (log) log.AppendLine(e.Data);
 
             var m = ProgressLine().Match(e.Data);
+            if (m.Success && inSubtitle) return;
             if (m.Success && double.TryParse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture, out var pct))
             {
                 // Video and audio arrive as separate streams: video fills the first 85%, audio the rest.
                 item.Percent = streams <= 1 ? pct * 0.85 : 85 + pct * 0.15;
                 if (item.Status != ItemStatus.Downloading) item.Status = ItemStatus.Downloading;
             }
-            else if (e.Data.Contains("[download] Destination:")) streams++;
+            else if (e.Data.Contains("[download] Destination:"))
+            {
+                // Subtitle files also print a Destination line; they must not count as a media stream.
+                inSubtitle = SubtitleFile().IsMatch(e.Data);
+                if (!inSubtitle) streams++;
+            }
             else if (e.Data.StartsWith("[Merger]") || e.Data.StartsWith("[VideoRemuxer]"))
             {
                 item.Percent = 95;
@@ -209,4 +229,7 @@ public sealed partial class YtDlpClient
 
     [GeneratedRegex(@"YTMP4\s+([\d.]+)%")]
     private static partial Regex ProgressLine();
+
+    [GeneratedRegex(@"\.(vtt|srt|ttml|srv[123]|json3)\s*$", RegexOptions.IgnoreCase)]
+    private static partial Regex SubtitleFile();
 }

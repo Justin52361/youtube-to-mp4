@@ -9,7 +9,8 @@ Grab `YoutubeToMp4.exe` from the [latest release](../../releases/latest). It is 
 ## Features
 
 - Paste a video or playlist link and add it to a queue
-- MP4 output with a selectable maximum quality (default 1080p)
+- MP4 output with a maximum quality picked right on the main screen (360p to 2160p, default 1080p); videos without that resolution fall back to the best one below it
+- Optional subtitles: the video's own subtitles, or YouTube's auto captions if it has none, saved as `.srt` and embedded in the MP4 (language chosen in Settings)
 - Choose where files are saved (default: `Videos\YouTube`)
 - Pause, cancel all, and retry failed downloads
 - Rate-limit protection to reduce the chance of YouTube bot checks:

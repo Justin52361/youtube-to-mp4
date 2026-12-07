@@ -13,6 +13,8 @@ public sealed class AppSettings
     public bool RandomizeWaits { get; set; } = true;
     public bool PauseWhenBlocked { get; set; } = true;
     public int MaxHeight { get; set; } = 1080;
+    public bool DownloadSubtitles { get; set; }
+    public string SubtitleLang { get; set; } = "en";
 
     static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 

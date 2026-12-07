@@ -62,6 +62,12 @@ public sealed class MainViewModel : ObservableObject
 
     public IReadOnlyList<int> Heights { get; } = new[] { 360, 480, 720, 1080, 1440, 2160 };
 
+    public IReadOnlyList<SubtitleLanguage> SubtitleLanguages { get; } = new SubtitleLanguage[]
+    {
+        new("en", "English"), new("es", "Spanish"), new("fr", "French"), new("de", "German"),
+        new("pt", "Portuguese"), new("it", "Italian"), new("ja", "Japanese"), new("ko", "Korean"), new("ru", "Russian")
+    };
+
     public ICommand AddCommand { get; }
     public ICommand PauseCommand { get; }
     public ICommand RetryCommand { get; }
@@ -117,11 +123,24 @@ public sealed class MainViewModel : ObservableObject
     public int MaxHeight
     {
         get => _settings.MaxHeight;
-        set { _settings.MaxHeight = value; _settings.Save(); Raise(); Raise(nameof(QualityText)); }
+        set { _settings.MaxHeight = value; _settings.Save(); Raise(); }
     }
 
+    public bool DownloadSubtitles
+    {
+        get => _settings.DownloadSubtitles;
+        set { _settings.DownloadSubtitles = value; _settings.Save(); Raise(); }
+    }
+
+    public SubtitleLanguage? SelectedSubtitleLanguage
+    {
+        get => SubtitleLanguages.FirstOrDefault(l => l.Code == _settings.SubtitleLang) ?? SubtitleLanguages[0];
+        set { if (value == null) return; _settings.SubtitleLang = value.Code; _settings.Save(); Raise(); Raise(nameof(SubtitleText)); }
+    }
+
+    public string SubtitleText => $"{SelectedSubtitleLanguage!.Name}, saved as .srt and embedded";
+
     public string OutputDir => _settings.OutputDir;
-    public string QualityText => $"Up to {_settings.MaxHeight}p";
 
     // --- Queue ------------------------------------------------------------------------------
 
@@ -387,3 +406,5 @@ public sealed class MainViewModel : ObservableObject
         return brush;
     }
 }
+
+public sealed record SubtitleLanguage(string Code, string Name);
